@@ -28,7 +28,7 @@ done
 
 BATT=$(lipc-get-prop com.lab126.powerd battLevel 2>/dev/null | tr -dc '0-9')
 
-if ! wget -q -T 30 -O "$NEW" "$URL?battery=$BATT"; then
+if ! wget -q -O "$NEW" "$URL?battery=$BATT"; then
     log "fetch failed (wifi state: $(lipc-get-prop com.lab126.wifid cmState 2>/dev/null))"
     rm -f "$NEW"
     exit 1
