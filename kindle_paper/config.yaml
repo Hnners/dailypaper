@@ -1,0 +1,92 @@
+name: Kindle Paper
+version: "1.0.0"
+slug: kindle_paper
+description: A daily house newspaper (calendar, weather, house notes, news) rendered for an old Kindle
+url: https://github.com/Hnners/dailypaper
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+homeassistant_api: true
+ports:
+  8099/tcp: 8099
+ports_description:
+  8099/tcp: Newspaper image for the Kindle (http://<ha-ip>:8099/kindle.png)
+webui: "http://[HOST]:[PORT:8099]/"
+options:
+  title: "The Mount Pleasant Gazette"
+  motto: "Price: one cup of tea"
+  news_title: "The News"
+  edition_times:
+    - "05:30"
+  weather_entity: weather.forecast_home
+  calendars: []
+  exclude_calendars:
+    - calendar.conservatory_roomba_prime_schedule
+  calendar_labels: []
+  days_ahead: 4
+  news_feeds:
+    - name: BBC News
+      url: https://feeds.bbci.co.uk/news/rss.xml
+    - name: BBC UK
+      url: https://feeds.bbci.co.uk/news/uk/rss.xml
+  stories_per_feed: 5
+  max_stories: 9
+  house:
+    solar_today: sensor.solis_inverter_0082_inverter_generation_today
+    home_load_today: sensor.solis_inverter_0082_home_load_today
+    grid_import_today: sensor.solis_inverter_0082_grid_import_today
+    grid_export_today: sensor.solis_inverter_0082_grid_export_today
+    home_battery_soc: sensor.solis_inverter_0082_battery_soc
+    car_name: I-Pace
+    car_battery: sensor.driveway_i_pace_battery
+    car_range: sensor.driveway_i_pace_battery_range
+    car_plugged_in: binary_sensor.driveway_i_pace_plugged_in
+    car_low_percent: 30
+    maintenance_prefix: sensor.mash_
+    maintenance_window_days: 30
+    maintenance_exclude: []
+    shopping_list: todo.shopping_list
+    extra: []
+schema:
+  title: str
+  motto: str
+  news_title: str
+  edition_times:
+    - match(^\d{1,2}:\d{2}$)
+  weather_entity: str
+  calendars:
+    - str
+  exclude_calendars:
+    - str
+  calendar_labels:
+    - entity: str
+      label: str
+  days_ahead: int(1,7)
+  news_feeds:
+    - name: str
+      url: url
+  stories_per_feed: int(1,10)
+  max_stories: int(1,15)
+  house:
+    solar_today: str?
+    home_load_today: str?
+    grid_import_today: str?
+    grid_export_today: str?
+    home_battery_soc: str?
+    car_name: str?
+    car_battery: str?
+    car_range: str?
+    car_plugged_in: str?
+    car_low_percent: int?
+    maintenance_prefix: str?
+    maintenance_window_days: int?
+    maintenance_exclude:
+      - str
+    shopping_list: str?
+    extra:
+      - label: str
+        entity: str
+        template: str?
