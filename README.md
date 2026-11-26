@@ -56,12 +56,12 @@ This works on firmware **4.0.0 to 4.1.4**. Check yours under *Menu → Settings 
 
 ### 2. Install USBNetwork (SSH)
 1. From the USBNetwork thread (<https://www.mobileread.com/forums/showthread.php?t=88004>), get `kindle-usbnetwork-*-k4.zip` and follow its `README_FIRST.txt` to install.
-2. To SSH over **Wi-Fi** instead of USB, edit `usbnet/etc/config` on the Kindle drive and set `USE_WIFI="true"`. Then turn USBNetwork on (in the search bar type `;debugOn`, then `~usbNetwork`, then `;debugOff`) and SSH to `root@<kindle-ip>`.
-3. Get the root password from the serial-number calculator linked in the wiki, or add your key to `usbnet/etc/authorized_keys`.
+2. In `usbnet/etc/config` set `K3_WIFI="true"` and `K3_WIFI_SSHD_ONLY="true"`, and create an empty file `usbnet/auto` so SSH starts on boot.
+3. The Kindle's dropbear is too old for ed25519 keys. Make an RSA key (`ssh-keygen -t rsa -b 2048 -f ~/.ssh/id_rsa_kindle`), put the `.pub` line in `usbnet/etc/authorized_keys`, unplug, restart, then connect with `ssh -i ~/.ssh/id_rsa_kindle -o PubkeyAcceptedAlgorithms=+ssh-rsa -o HostKeyAlgorithms=+ssh-rsa root@<kindle-ip>`. SSH only runs while the Kindle is **not** plugged in as a USB drive.
 
 ### 3. Install the newspaper script
 1. With the Kindle on USB, copy the `kindle_device/newspaper` folder to the Kindle drive root, so you have `/mnt/us/newspaper/newspaper.sh`.
-2. Edit `newspaper.sh` and set `URL` to your HA's IP, e.g. `http://192.168.1.50:8099/kindle.png`. Use the IP, because the Kindle can't resolve `.local` names.
+2. Check `URL` in `newspaper.sh` points at your HA's IP (currently `http://192.168.1.183:8099/kindle.png`). Use the IP, because the Kindle can't resolve `.local` names.
 3. Eject, SSH in and run:
    ```sh
    sh /mnt/us/newspaper/install.sh
@@ -70,7 +70,7 @@ This works on firmware **4.0.0 to 4.1.4**. Check yours under *Menu → Settings 
 
 ### Tips
 - **Power:** keep it on a **wall USB charger**. With the screensaver off, Wi-Fi stays on and the battery lasts only a few days. A computer's USB port will put it into USB-drive mode.
-- Pressing a button redraws the Kindle's own UI over the paper. The next morning's forced redraw puts the paper back, or you can run `newspaper.sh force`.
+- The script stops the Kindle's own UI (the "framework") so its status bar doesn't draw over the paper. The buttons do nothing while it's stopped. Run `reboot` to get the normal Kindle back temporarily: the next scheduled run stops the UI again.
 - Logs are in `/mnt/us/newspaper/newspaper.log`.
 - `sensor.kindle_paper_battery` appears in HA after the first fetch. It's useful for a "Kindle unplugged" alert.
 - To undo: remove the two `newspaper.sh` lines from `/etc/crontab/root` (after `mntroot rw`), and run `lipc-set-prop com.lab126.powerd preventScreenSaver 0`.

@@ -3,7 +3,7 @@
 # Run from cron. Pass "force" to redraw even if the image hasn't changed.
 
 # >>> Set this to your Home Assistant's IP address <<<
-URL="http://192.168.1.100:8099/kindle.png"
+URL="http://192.168.1.183:8099/kindle.png"
 
 DIR=/mnt/us/newspaper
 NEW=$DIR/new.png
@@ -17,6 +17,9 @@ log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
 
 # Stop the screensaver (also keeps Wi-Fi up). Resets on reboot, so set it every run.
 lipc-set-prop com.lab126.powerd preventScreenSaver 1 2>/dev/null
+
+# Stop the Kindle UI so its status bar doesn't draw over the paper (it comes back on reboot)
+ps | grep -v grep | grep -q "[c]vm" && /etc/init.d/framework stop >/dev/null 2>&1 && sleep 5
 
 # Wait up to ~60s for Wi-Fi
 i=0
