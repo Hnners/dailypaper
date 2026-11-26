@@ -12,7 +12,22 @@ import requests
 log = logging.getLogger("kindle_paper")
 
 HA_URL = os.environ.get("HA_URL", "http://supervisor/core/api")
-HA_TOKEN = os.environ.get("HA_TOKEN") or os.environ.get("SUPERVISOR_TOKEN", "")
+def _token():
+    for key in ("HA_TOKEN", "SUPERVISOR_TOKEN", "HASSIO_TOKEN"):
+        if os.environ.get(key):
+            return os.environ[key]
+        # s6-overlay keeps the container environment here when it isn't passed on
+        try:
+            with open(f"/run/s6/container_environment/{key}") as f:
+                v = f.read().strip()
+                if v:
+                    return v
+        except OSError:
+            pass
+    return ""
+
+
+HA_TOKEN = _token()
 
 
 class HA:

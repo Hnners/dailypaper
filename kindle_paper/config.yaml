@@ -1,5 +1,5 @@
 name: Kindle Paper
-version: "1.0.0"
+version: "1.0.1"
 slug: kindle_paper
 description: A daily house newspaper (calendar, weather, house notes, news) rendered for an old Kindle
 url: https://github.com/Hnners/dailypaper
